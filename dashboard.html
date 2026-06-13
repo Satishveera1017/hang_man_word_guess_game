@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Word Guess Game Hub</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body class="theme-cyberpunk">
+
+    <!-- Top Navigation HUD -->
+    <nav class="dash-nav">
+        <div class="nav-left">
+            <span class="logo">🎮 WORD GUESS HUB</span>
+        </div>
+        <div class="nav-right">
+            <div class="coin-display">🪙 <span id="navCoins">0</span> Coins</div>
+            <button onclick="logout()" class="nav-btn logout-btn">🚪 Logout</button>
+        </div>
+    </nav>
+
+    <!-- Dashboard Main Grid -->
+    <div class="dashboard-wrapper">
+        
+        <!-- Left Side: Profile & Competitors Leaderboard -->
+        <div class="left-column">
+            
+            <!-- Player Profile Card -->
+            <div class="dash-card profile-card">
+                <div class="avatar-frame" onclick="openAvatarModal()" title="Click to change avatar">
+                    <span id="playerAvatar" class="profile-emoji">🦊</span>
+                </div>
+                <div class="profile-details">
+                    <h2 id="playerName">PLAYERNAME</h2>
+                    <span id="playerRank" class="rank-badge">Rookie</span>
+                    
+                    <div class="xp-bar-container">
+                        <div class="xp-bar-lbl">Progress to next Rank</div>
+                        <div class="xp-bar-bg">
+                            <div id="xpProgress" class="xp-bar"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Compact Stats Grid -->
+                <div class="compact-stats">
+                    <div class="comp-stat">
+                        <span class="lbl">Total Score</span>
+                        <span class="val" id="statScore">0</span>
+                    </div>
+                    <div class="comp-stat">
+                        <span class="lbl">Win Rate</span>
+                        <span class="val" id="statWinRate">0%</span>
+                    </div>
+                    <div class="comp-stat">
+                        <span class="lbl">Streak</span>
+                        <span class="val" id="statStreak">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Simulated Competitor Leaderboard -->
+            <div class="dash-card leaderboard-card">
+                <h3>👥 LOCAL COMPETITOR BOARD</h3>
+                <div class="leaderboard-table-wrapper">
+                    <table class="leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Player</th>
+                                <th>Score</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboardBody">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: Game Modes, Custom Manager & Achievements -->
+        <div class="right-column">
+            
+            <!-- Game Modes Hub -->
+            <div class="dash-card modes-card">
+                <h3>🚀 CHOOSE GAME MODE</h3>
+                <div class="modes-grid">
+                    <button onclick="launchMode('classic')" class="mode-btn classic-mode">
+                        <div class="mode-icon">🎮</div>
+                        <div class="mode-info">
+                            <h4>Classic Mode</h4>
+                            <p>Guess words from standard or custom libraries. Multi-difficulty levels.</p>
+                        </div>
+                    </button>
+                    <button onclick="launchMode('timeAttack')" class="mode-btn timer-mode">
+                        <div class="mode-icon">⏰</div>
+                        <div class="mode-info">
+                            <h4>Time Attack</h4>
+                            <p>30 seconds per word. Earn bonus coins for speed-running wins.</p>
+                        </div>
+                    </button>
+                    <button onclick="openPassPlay()" class="mode-btn passplay-mode">
+                        <div class="mode-icon">👥</div>
+                        <div class="mode-info">
+                            <h4>Pass & Play Challenge</h4>
+                            <p>Input a secret word and hand the screen to a local friend.</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+
+
+            <!-- Achievements Segment -->
+            <div class="dash-card achievements-card">
+                <h3>🏆 ACHIEVEMENT TROPHIES</h3>
+                <div class="ach-grid" id="dashboardAchGrid">
+                    <!-- Badges rendered by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pass and Play Input Modal -->
+    <div id="passPlayModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closePassPlay()">&times;</button>
+            <h2>👥 PASS & PLAY CHALLENGE</h2>
+            <p class="modal-desc">Enter a secret word for your friend to guess. Only letters are allowed.</p>
+            <input type="password" id="secretWordInput" placeholder="Enter secret word..." class="modal-input">
+            <button onclick="startChallenge()" class="modal-action-btn">Load Secret Word</button>
+        </div>
+    </div>
+
+    <!-- Avatar Selection Modal -->
+    <div id="avatarModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content avatar-modal-content" style="max-width: 480px;">
+            <button class="modal-close" onclick="closeAvatarModal()">&times;</button>
+            <h2>🦊 CHOOSE YOUR AVATAR</h2>
+            <p class="modal-desc" style="margin-bottom: 20px;">Select an emoji to set as your profile picture.</p>
+            <div class="avatar-emoji-grid" style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; margin-top: 20px;">
+                <!-- Filled dynamically by JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Constants & Default data
+        const defaultOpponents = [
+            { name: "NeonPixel", score: 120, avatar: "🧙‍♂️", status: "Online" },
+            { name: "CyberKnight", score: 85, avatar: "🚀", status: "In Game" },
+            { name: "RetroRex", score: 55, avatar: "🦖", status: "Away" },
+            { name: "PixelWizard", score: 40, avatar: "🕹️", status: "Online" }
+        ];
+
+        const achievementsList = [
+            { id: "first_win", title: "First Step", desc: "Win your first game.", icon: "🌱" },
+            { id: "streak_5", title: "Unstoppable", desc: "Reach a win streak of 5.", icon: "🔥" },
+            { id: "flawless", title: "Sharpshooter", desc: "Guess a word with no mistakes.", icon: "🎯" },
+            { id: "timer_clutch", title: "Time Bender", desc: "Win with < 5 seconds left.", icon: "⏳" },
+            { id: "rich", title: "Millionaire", desc: "Accumulate 200 or more coins.", icon: "💎" }
+        ];
+
+        // Global stats state
+        let stats = JSON.parse(localStorage.getItem("gameStats")) || {
+            score: 0, played: 0, won: 0, lost: 0, currentStreak: 0, maxStreak: 0, coins: 50, unlockedAchievements: []
+        };
+        const username = localStorage.getItem("username") || "Guest Player";
+        const avatar = localStorage.getItem("userAvatar") || "🦊";
+
+        // Sound effect
+        const clickSound = new Audio("assets/click.mp3");
+        function playClick() {
+            const isMuted = localStorage.getItem("isMuted") === "true";
+            if (!isMuted) {
+                clickSound.currentTime = 0;
+                clickSound.play().catch(() => {});
+            }
+        }
+
+        // Initialize dashboard
+        window.onload = function() {
+            // Apply theme
+            const activeTheme = localStorage.getItem("gameTheme") || "cyberpunk";
+            document.body.className = `theme-${activeTheme}`;
+
+            // Sync user UI
+            document.getElementById("playerName").innerText = username;
+            document.getElementById("playerAvatar").innerText = avatar;
+            document.getElementById("navCoins").innerText = stats.coins;
+
+            // Load data
+            updateProfileStats();
+            renderSimulatedLeaderboard();
+            renderAchievements();
+
+            // Hover Mouse Glow
+            const cards = document.querySelectorAll(".dash-card");
+            cards.forEach(card => {
+                card.addEventListener("mousemove", function(e) {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    card.style.setProperty("--x", x + "px");
+                    card.style.setProperty("--y", y + "px");
+                });
+            });
+        };
+
+        // Profile Rank titles and XP calculation
+        function updateProfileStats() {
+            document.getElementById("statScore").innerText = stats.score;
+            document.getElementById("statStreak").innerText = stats.currentStreak;
+            
+            const winRate = stats.played > 0 ? Math.round((stats.won / stats.played) * 100) : 0;
+            document.getElementById("statWinRate").innerText = `${winRate}%`;
+
+            // Calculate level
+            let rank = "Rookie";
+            let progress = 0;
+            const score = stats.score;
+
+            if (score >= 200) {
+                rank = "Grandmaster 🏆";
+                progress = 100;
+            } else if (score >= 100) {
+                rank = "Word Knight ⚔️";
+                progress = Math.round(((score - 100) / 100) * 100);
+            } else if (score >= 50) {
+                rank = "Specialist 🧠";
+                progress = Math.round(((score - 50) / 50) * 100);
+            } else if (score >= 20) {
+                rank = "Apprentice 📖";
+                progress = Math.round(((score - 20) / 30) * 100);
+            } else {
+                rank = "Rookie 🌱";
+                progress = Math.round((score / 20) * 100);
+            }
+
+            document.getElementById("playerRank").innerText = rank;
+            document.getElementById("xpProgress").style.width = `${progress}%`;
+        }
+
+        // Leaderboard population
+        function renderSimulatedLeaderboard() {
+            const body = document.getElementById("leaderboardBody");
+            body.innerHTML = "";
+
+            // Create combined list
+            let list = [...defaultOpponents];
+
+            // Add user
+            list.push({
+                name: `${username} (You)`,
+                score: stats.score,
+                avatar: localStorage.getItem("userAvatar") || "🦊",
+                status: "Online",
+                isUser: true
+            });
+
+            // Sort by score desc
+            list.sort((a, b) => b.score - a.score);
+
+            list.forEach((player, idx) => {
+                const tr = document.createElement("tr");
+                if (player.isUser) {
+                    tr.className = "user-row";
+                }
+                tr.innerHTML = `
+                    <td>${idx + 1}</td>
+                    <td><span class="lead-avatar">${player.avatar}</span> ${player.name}</td>
+                    <td>${player.score}</td>
+                    <td><span class="status-indicator ${player.status.replace(" ", "-").toLowerCase()}"></span> ${player.status}</td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        // Game launching mode controller
+        function launchMode(mode) {
+            playClick();
+            if (mode === "timeAttack") {
+                localStorage.setItem("forceTimer", "true");
+            } else {
+                localStorage.removeItem("forceTimer");
+            }
+            localStorage.removeItem("forcePassPlay");
+            
+            setTimeout(() => {
+                window.location.href = "index.html";
+            }, 250);
+        }
+
+        // Pass and play modals
+        function openPassPlay() {
+            playClick();
+            document.getElementById("passPlayModal").style.display = "flex";
+        }
+
+        function closePassPlay() {
+            playClick();
+            document.getElementById("passPlayModal").style.display = "none";
+        }
+
+        function startChallenge() {
+            playClick();
+            const word = document.getElementById("secretWordInput").value.trim().toLowerCase();
+            if (!word || !/^[a-z]+$/.test(word)) {
+                alert("Please enter a valid secret word (letters only, no spaces).");
+                return;
+            }
+
+            localStorage.setItem("forcePassPlay", word);
+            localStorage.removeItem("forceTimer");
+
+            setTimeout(() => {
+                window.location.href = "index.html";
+            }, 200);
+        }
+
+
+
+        // Achievements rendering
+        function renderAchievements() {
+            const grid = document.getElementById("dashboardAchGrid");
+            grid.innerHTML = "";
+            
+            const unlocked = stats.unlockedAchievements || [];
+
+            achievementsList.forEach(ach => {
+                const isUnlocked = unlocked.includes(ach.id);
+                const card = document.createElement("div");
+                card.className = `ach-card-item ${isUnlocked ? 'unlocked' : 'locked'}`;
+                card.innerHTML = `
+                    <div class="ach-badge-icon">${ach.icon}</div>
+                    <div class="ach-badge-title">${ach.title}</div>
+                    <div class="ach-badge-desc">${ach.desc}</div>
+                    <div class="ach-badge-status">${isUnlocked ? 'UNLOCKED' : 'LOCKED'}</div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function logout() {
+            playClick();
+            setTimeout(() => {
+                window.location.href = "login.html";
+            }, 200);
+        }
+
+        // Avatar selector methods
+        const avatarEmojis = ["🦊", "🐱", "🐶", "🦁", "🐯", "🐨", "🐼", "🐵", "🐸", "🐙", "🦖", "🦄", "🧙‍♂️", "👾", "👽", "🤖", "🚀", "👑", "🎨", "🎮"];
+
+        function openAvatarModal() {
+            playClick();
+            const modal = document.getElementById("avatarModal");
+            const grid = modal.querySelector(".avatar-emoji-grid");
+            grid.innerHTML = "";
+            
+            const currentAvatar = localStorage.getItem("userAvatar") || "🦊";
+            
+            avatarEmojis.forEach(emoji => {
+                const btn = document.createElement("button");
+                btn.className = "avatar-emoji-btn";
+                if (emoji === currentAvatar) {
+                    btn.classList.add("active");
+                }
+                btn.innerText = emoji;
+                btn.onclick = () => selectAvatar(emoji);
+                grid.appendChild(btn);
+            });
+            
+            modal.style.display = "flex";
+        }
+
+        function closeAvatarModal() {
+            playClick();
+            document.getElementById("avatarModal").style.display = "none";
+        }
+
+        function selectAvatar(emoji) {
+            playClick();
+            localStorage.setItem("userAvatar", emoji);
+            document.getElementById("playerAvatar").innerText = emoji;
+            
+            // Re-render leaderboard to update "You" avatar
+            renderSimulatedLeaderboard();
+            
+            closeAvatarModal();
+        }
+    </script>
+</body>
+</html>

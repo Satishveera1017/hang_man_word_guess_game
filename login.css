@@ -1,0 +1,244 @@
+/* --- Login Styling --- */
+body {
+    margin: 0;
+    height: 100vh;
+    background: linear-gradient(135deg, #09090e 0%, #14051a 50%, #050e14 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Outfit', sans-serif;
+    color: white;
+    overflow: hidden;
+}
+
+.login-wrapper {
+    position: relative;
+    z-index: 10;
+    padding: 20px;
+    width: 100%;
+    max-width: 420px;
+}
+
+.login-container {
+    background: rgba(13, 15, 28, 0.75);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(0, 242, 254, 0.25);
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5), 0 0 20px rgba(0, 242, 254, 0.15);
+    animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+}
+
+/* Card Glow Accent */
+.login-container::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    background: linear-gradient(45deg, #00f2fe, #ff007f, #00ff66);
+    z-index: -1;
+    filter: blur(15px);
+    opacity: 0.3;
+    border-radius: 20px;
+}
+
+h2 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 5px;
+    color: #00f2fe;
+    text-shadow: 0 0 10px rgba(0, 242, 254, 0.5);
+}
+
+.subtitle {
+    font-size: 0.9rem;
+    color: #8c90b0;
+    margin-bottom: 30px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    margin-bottom: 20px;
+}
+
+.input-group label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #8c90b0;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+input {
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(0, 0, 0, 0.3);
+    color: white;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1rem;
+    outline: none;
+    transition: all 0.3s ease;
+}
+
+input:focus {
+    border-color: #00f2fe;
+    box-shadow: 0 0 10px rgba(0, 242, 254, 0.3);
+}
+
+.login-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.login-btn {
+    flex: 1;
+    padding: 12px 6px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.login-btn.primary-btn {
+    border: 1px solid #00f2fe;
+    background: rgba(0, 242, 254, 0.15);
+    color: white;
+}
+
+.login-btn.primary-btn:hover {
+    background: #00f2fe;
+    color: #05060b;
+    box-shadow: 0 0 20px rgba(0, 242, 254, 0.6);
+    transform: translateY(-2px);
+}
+
+.login-btn.secondary-btn {
+    border: 1px solid #ff007f;
+    background: rgba(255, 0, 127, 0.15);
+    color: white;
+}
+
+.login-btn.secondary-btn:hover {
+    background: #ff007f;
+    color: white;
+    box-shadow: 0 0 20px rgba(255, 0, 127, 0.6);
+    transform: translateY(-2px);
+}
+
+.login-btn:active {
+    transform: translateY(0);
+}
+
+.forgot-pwd-container {
+    margin-top: 15px;
+    text-align: right;
+}
+
+.forgot-link {
+    color: #8c90b0;
+    font-size: 0.82rem;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    font-family: 'Outfit', sans-serif;
+}
+
+.forgot-link:hover {
+    color: #00f2fe;
+    text-shadow: 0 0 8px rgba(0, 242, 254, 0.4);
+}
+
+.password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.password-wrapper input {
+    width: 100%;
+    padding-right: 42px; /* Leave space for eye icon */
+}
+
+.toggle-password-btn {
+    position: absolute;
+    right: 12px;
+    background: transparent;
+    border: none;
+    color: #8c90b0;
+    cursor: pointer;
+    font-size: 1.15rem;
+    padding: 0;
+    margin: 0;
+    outline: none;
+    transition: color 0.2s ease, transform 0.2s ease;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.toggle-password-btn:hover {
+    color: #00f2fe;
+    transform: scale(1.1);
+}
+
+.error-msg {
+    margin-top: 15px;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    min-height: 22px;
+}
+
+.hint-box {
+    margin-top: 25px;
+    font-size: 0.75rem;
+    color: #8c90b0;
+    padding-top: 15px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.hint-box strong {
+    color: #00f2fe;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.shake {
+    animation: shake 0.45s ease-in-out;
+}
+
+@keyframes shake {
+    0% { transform: translateX(0); }
+    15% { transform: translateX(-10px); }
+    30% { transform: translateX(10px); }
+    45% { transform: translateX(-10px); }
+    60% { transform: translateX(10px); }
+    75% { transform: translateX(-5px); }
+    90% { transform: translateX(5px); }
+    100% { transform: translateX(0); }
+}
+
+/* Particles are now drawn by canvas snow.js */

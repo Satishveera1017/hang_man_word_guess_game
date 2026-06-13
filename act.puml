@@ -1,0 +1,78 @@
+@startuml
+title Word Guess Game - Activity Diagram
+
+start
+
+:Open Application;
+
+if (Credentials Valid?) then (no)
+  :Show Login Error;
+  stop
+else (yes)
+  :Save Username;
+  :Load Game Dashboard;
+endif
+
+repeat
+  :Select Difficulty (Easy, Medium, Hard);
+  :Select Category (or Random);
+  :Toggle Timer (Time Attack Mode);
+  :Load Random Word from Category;
+  :Initialize Chances & Timer;
+
+  repeat
+    if (Timer active & expired?) then (yes)
+      :Trigger Loss Condition;
+      break
+    endif
+
+    :Wait for Player Action;
+    
+    if (Action is Guess Letter) then (yes)
+      if (Letter in Word?) then (yes)
+        :Reveal Letter Slots;
+      else (no)
+        :Decrement 1 Chance;
+        :Draw SVG Hangman Part;
+        :Trigger Card Shake;
+      endif
+    
+    elseif (Action is Use Reveal Hint) then (yes)
+      :Reveal Random Letter;
+      :Decrement 1 Chance;
+      :Draw SVG Hangman Part;
+      
+    elseif (Action is Solve Word) then (yes)
+      if (Guess matches Word?) then (yes)
+        :Reveal all Letter Slots;
+      else (no)
+        :Decrement 2 Chances;
+        :Draw SVG Hangman Part;
+        :Trigger Card Shake;
+      endif
+      
+    elseif (Action is Switch Theme / Toggle Mute) then (yes)
+      :Apply Preference;
+    endif
+    
+  repeat while (Word Complete OR Chances <= 0?) is (no)
+
+  if (Chances > 0 AND Word Complete) then (yes)
+    :Trigger Win;
+    :Show Confetti;
+    :Update Score, Wins, and Current Streak;
+  else (no)
+    :Trigger Loss;
+    :Reveal Whole Word;
+    :Reset Current Streak to 0;
+  endif
+
+  :Save Statistics to LocalStorage;
+  :Update Stats Dashboard UI;
+  
+  :Display Play Again Button;
+backward:Restart Game;
+repeat while (Player chooses to Restart?) is (yes)
+
+stop
+@enduml

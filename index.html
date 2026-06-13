@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Google Fonts for premium game UI look -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <title>Word Guess - Ultra-Premium Edition</title>
+</head>
+<body class="theme-cyberpunk">
+    
+    <!-- Top HUD and Settings Navigation Bar -->
+    <nav class="game-nav">
+        <div class="nav-left">
+            <span class="logo">🎮 WORD GUESS</span>
+        </div>
+        <div class="nav-right">
+            <button onclick="goToDashboard()" class="nav-btn">🏠 Dashboard</button>
+            <!-- Coin Balance HUD -->
+            <button onclick="toggleShopModal(true)" class="nav-btn shop-hud-btn">🪙 <span id="coinCount">0</span> Coins</button>
+            <button id="muteBtn" onclick="toggleMute()" class="nav-btn">🔊 Sound On</button>
+            <div class="theme-select-wrapper">
+                <select id="themeSelect" onchange="changeTheme(event)" class="nav-select">
+                    <option value="cyberpunk">Cyberpunk Neon</option>
+                    <option value="slate">Obsidian Slate</option>
+                    <option value="solarized">Solarized Light</option>
+                </select>
+            </div>
+            <button onclick="toggleStatsModal(true)" class="nav-btn accent-btn">📊 Stats & Badges</button>
+            <button onclick="logout()" class="nav-btn danger-btn">🚪 Logout</button>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="game-wrapper">
+        
+        <!-- Left Side: Gallows Drawing and Controls -->
+        <div class="gallows-panel">
+            <div class="hangman-container">
+                <svg id="hangmanSVG" width="220" height="250" viewBox="0 0 220 250">
+                    <!-- Gallows -->
+                    <line x1="20" y1="230" x2="120" y2="230" class="gallows"/>
+                    <line x1="70" y1="230" x2="70" y2="20" class="gallows"/>
+                    <line x1="70" y1="20" x2="150" y2="20" class="gallows"/>
+                    <line x1="150" y1="20" x2="150" y2="50" class="gallows"/>
+
+                    <!-- Hangman Figure -->
+                    <g id="hangmanFigure">
+                        <!-- Head -->
+                        <circle id="head" cx="150" cy="70" r="20" class="part"/>
+                        <!-- Body -->
+                        <line id="body" x1="150" y1="90" x2="150" y2="150" class="part"/>
+                        <!-- Left Arm -->
+                        <line id="leftArm" x1="150" y1="110" x2="120" y2="130" class="part"/>
+                        <!-- Right Arm -->
+                        <line id="rightArm" x1="150" y1="110" x2="180" y2="130" class="part"/>
+                        <!-- Left Leg -->
+                        <line id="leftLeg" x1="150" y1="150" x2="120" y2="190" class="part"/>
+                        <!-- Right Leg -->
+                        <line id="rightLeg" x1="150" y1="150" x2="180" y2="190" class="part"/>
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Configuration Controls Card -->
+            <div class="config-card">
+                <h3>GAME CONFIGURATION</h3>
+                
+                <!-- Category Select -->
+                <div class="control-group">
+                    <label for="categorySelect">Category</label>
+                    <select id="categorySelect" onchange="onCategoryChange(event)" class="game-select">
+                        <!-- Categories filled by script -->
+                    </select>
+                </div>
+
+                <!-- Difficulty Buttons -->
+                <div class="control-group">
+                    <label>Difficulty</label>
+                    <div class="diff-btn-group">
+                        <button onclick="setDifficulty('Easy')" class="diff-btn" data-diff="Easy">Easy</button>
+                        <button onclick="setDifficulty('Medium')" class="diff-btn" data-diff="Medium">Medium</button>
+                        <button onclick="setDifficulty('Hard')" class="diff-btn" data-diff="Hard">Hard</button>
+                    </div>
+                </div>
+
+                <!-- Timer Toggle -->
+                <div class="control-group timer-switch-group">
+                    <label for="timerToggle">⏰ Time Attack Mode</label>
+                    <input type="checkbox" id="timerToggle" onchange="onTimerToggleChange(event)" class="toggle-checkbox">
+                </div>
+
+                <!-- Text-to-Speech Toggle -->
+                <div class="control-group tts-switch-group">
+                    <label for="ttsToggle">🗣️ Text-to-Speech Hints</label>
+                    <input type="checkbox" id="ttsToggle" onchange="onTtsToggleChange(event)" class="toggle-checkbox">
+                </div>
+
+                <!-- Custom game buttons -->
+                <div class="custom-game-actions">
+                    <button onclick="toggleCustomWordModal(true)" class="custom-game-btn">👥 Pass & Play Challenge</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side: Game Action Panel -->
+        <div class="container">
+            <div class="game-hud">
+                <div id="chancesBox" class="hud-item">❤️ 6</div>
+                <div id="scoreHUD" class="hud-item score-hud">🏆 Score: <span id="scoreDisplay">0</span></div>
+            </div>
+
+            <!-- Timer Countdown HUD -->
+            <div id="timerContainer" class="timer-container" style="display: none;">
+                <div class="timer-bg">
+                    <div id="timerBar" class="timer-bar"></div>
+                </div>
+                <span id="timerText" class="timer-text">30s</span>
+            </div>
+
+            <div id="hint" class="hint-tag">Category: Loading...</div>
+
+            <!-- Hidden Word Display -->
+            <div id="word" class="word-slots"></div>
+
+            <!-- Virtual Keyboard -->
+            <div id="keyboard" class="virtual-keyboard"></div>
+
+            <!-- Solve / Hint Power-ups -->
+            <div class="powerup-panel">
+                <button id="shopBtn" onclick="toggleShopModal(true)" class="powerup-btn shop-accent-btn">🛒 Buy Power-ups</button>
+                <div class="solve-box">
+                    <input type="text" id="solveInput" placeholder="Guess full word..." maxlength="30" class="solve-input">
+                    <button id="solveBtn" onclick="submitSolve()" class="solve-btn">Solve</button>
+                </div>
+            </div>
+
+            <!-- Controls Panel -->
+            <div class="buttons">
+                <button onclick="startNewGame()" class="restart-btn">🔄 New Game / Reset</button>
+                <button id="nextWordBtn" onclick="triggerNextWord()" class="restart-btn next-btn" style="display: none;">Next Word ➡️</button>
+            </div>
+
+            <p id="message"></p>
+        </div>
+    </div>
+
+    <!-- Power-up Shop Modal -->
+    <div id="shopModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content shop-modal-content">
+            <button class="modal-close" onclick="toggleShopModal(false)">&times;</button>
+            <h2>🛒 POWER-UP SHOP</h2>
+            <p class="shop-balance">Your Balance: 🪙 <span id="shopCoinBalance">0</span> Coins</p>
+            
+            <div class="shop-grid">
+                <!-- Power-up 1: Reveal Letter -->
+                <div class="shop-item">
+                    <div class="item-icon">🔍</div>
+                    <div class="item-details">
+                        <h4>Reveal Letter</h4>
+                        <p>Reveals a random correct letter without penalty.</p>
+                    </div>
+                    <button onclick="buyPowerup('revealLetter')" class="buy-btn">🪙 25</button>
+                </div>
+
+                <!-- Power-up 2: Zap 3 Keys -->
+                <div class="shop-item">
+                    <div class="item-icon">⚡</div>
+                    <div class="item-details">
+                        <h4>Zap 3 Keys</h4>
+                        <p>Removes 3 wrong letters from the keyboard.</p>
+                    </div>
+                    <button onclick="buyPowerup('zapKeys')" class="buy-btn">🪙 15</button>
+                </div>
+
+                <!-- Power-up 3: Extra Life -->
+                <div class="shop-item">
+                    <div class="item-icon">❤️</div>
+                    <div class="item-details">
+                        <h4>Extra Life</h4>
+                        <p>Restores 1 lost chance and removes 1 hangman part.</p>
+                    </div>
+                    <button onclick="buyPowerup('extraLife')" class="buy-btn">🪙 50</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pass & Play Modal -->
+    <div id="customWordModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <button class="modal-close" onclick="toggleCustomWordModal(false)">&times;</button>
+            <h2>👥 PASS & PLAY CHALLENGE</h2>
+            <p class="modal-desc" style="margin-bottom: 20px; font-size: 0.85rem; color: var(--text-muted);">Enter a custom word to challenge a friend sitting next to you.</p>
+            <div class="input-row">
+                <input type="password" id="passPlayInput" placeholder="Enter secret word..." class="modal-input" style="margin-bottom: 0;">
+            </div>
+            <button onclick="startPassAndPlay()" class="modal-action-btn accent-action-btn" style="margin-top: 15px;">Start Challenge</button>
+        </div>
+    </div>
+
+    <!-- Stats & Achievements Modal Overlay -->
+    <div id="statsModal" class="modal-overlay" style="display: none;">
+        <div class="modal-content stats-modal-content">
+            <button class="modal-close" onclick="toggleStatsModal(false)">&times;</button>
+            <h2>📊 PLAYER STATISTICS</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-val" id="statScore">0</div>
+                    <div class="stat-lbl">Total Score</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-val" id="statPlayed">0</div>
+                    <div class="stat-lbl">Played</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-val" id="statWon">0</div>
+                    <div class="stat-lbl">Won</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-val" id="statWinRate">0%</div>
+                    <div class="stat-lbl">Win Rate</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-val" id="statStreak">0</div>
+                    <div class="stat-lbl">Current Streak</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-val" id="statMaxStreak">0</div>
+                    <div class="stat-lbl">Max Streak</div>
+                </div>
+            </div>
+
+            <!-- Achievements Segment -->
+            <h2 class="achievements-title">🏆 ACHIEVEMENTS</h2>
+            <div class="achievements-grid" id="achievementsGrid">
+                <!-- Badges will be generated dynamically by JS -->
+            </div>
+
+            <button onclick="resetStats()" class="modal-reset-btn" style="margin-top: 20px;">Reset All Stats</button>
+        </div>
+    </div>
+
+    <!-- Achievement Toast Notification -->
+    <div id="toastNotification" class="toast-notification" style="display: none;">
+        <div class="toast-icon">🏆</div>
+        <div class="toast-body">
+            <h5 class="toast-title">ACHIEVEMENT UNLOCKED!</h5>
+            <p class="toast-desc" id="toastDesc">First Win</p>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</body>
+</html>

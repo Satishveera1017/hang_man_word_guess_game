@@ -1,0 +1,34 @@
+@startuml
+title Word Guess Game - Use Case Diagram
+
+left to right direction
+
+actor Player
+actor Admin
+
+rectangle "Word Guess System" {
+
+  Player --> (Login)
+  Player --> (Logout)
+  
+  Player --> (Select Difficulty)
+  Player --> (Select Category)
+  Player --> (Toggle Timer Mode)
+  
+  Player --> (Guess Letter)
+  Player --> (Reveal Hint Letter)
+  Player --> (Solve Whole Word)
+  
+  Player --> (View Game Statistics)
+  Player --> (Toggle Audio Mute)
+  Player --> (Switch Color Theme)
+
+  (Guess Letter) ..> (Verify Guess against Word) : include
+  (Verify Guess against Word) ..> (Update SVG Hangman Drawing) : include / on error
+  (Verify Guess against Word) ..> (Trigger Confetti & Win UI) : include / on win
+  (Verify Guess against Word) ..> (Trigger Game Over & Loss UI) : include / on loss
+
+  Admin --> (Add/Edit Categories & Word Lists)
+  Admin --> (Clear/Reset Player Scores)
+}
+@enduml

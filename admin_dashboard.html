@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Word Guess Game</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="admin_dashboard.css">
+</head>
+<body class="theme-admin">
+
+    <!-- Top Admin HUD -->
+    <nav class="admin-nav">
+        <div class="nav-left">
+            <span class="logo">🛠️ WORD GUESS CONTROL HUB</span>
+        </div>
+        <div class="nav-right">
+            <span class="admin-badge">Admin Mode</span>
+            <button onclick="logout()" class="nav-btn logout-btn">🚪 Logout</button>
+        </div>
+    </nav>
+
+    <!-- Main Workspace Container -->
+    <div class="admin-workspace">
+        
+        <!-- Left Sidebar: Tabs Selector -->
+        <div class="admin-sidebar">
+            <button onclick="switchTab('analytics')" id="tab-analytics" class="sidebar-btn active">📊 System Analytics</button>
+            <button onclick="switchTab('wordbank')" id="tab-wordbank" class="sidebar-btn">📝 Word Bank Manager</button>
+            <button onclick="switchTab('users')" id="tab-users" class="sidebar-btn">👥 Player Accounts</button>
+            <button onclick="switchTab('configs')" id="tab-configs" class="sidebar-btn">⚙️ Global Configurations</button>
+        </div>
+
+        <!-- Right Pane: Active Workspace -->
+        <div class="admin-main-pane">
+            
+            <!-- 1. System Analytics Tab -->
+            <div id="pane-analytics" class="pane-content">
+                <h2>📊 SYSTEM ANALYTICS</h2>
+                <div class="analytics-grid">
+                    <div class="anal-card clickable" onclick="switchTab('users')">
+                        <div class="anal-val" id="analTotalPlayers">0</div>
+                        <div class="anal-lbl">Registered Players</div>
+                    </div>
+                    <div class="anal-card clickable" onclick="switchTab('wordbank')">
+                        <div class="anal-val" id="analTotalWords">0</div>
+                        <div class="anal-lbl">Total Words in Bank</div>
+                    </div>
+                    <div class="anal-card clickable" onclick="switchTab('wordbank')">
+                        <div class="anal-val" id="analTotalCustom">0</div>
+                        <div class="anal-lbl">Custom Words Added</div>
+                    </div>
+                    <div class="anal-card">
+                        <div class="anal-val" style="color: #00ffcc;">Online</div>
+                        <div class="anal-lbl">System Engine Status</div>
+                    </div>
+                </div>
+
+                <!-- Short summary guide -->
+                <div class="admin-guide-card">
+                    <h3>Welcome, Administrator</h3>
+                    <p>Use the control hub to manage words in categories, configure general game rules, and inspect/edit player currency or stats. All changes apply globally in real-time.</p>
+                </div>
+            </div>
+
+            <!-- 2. Word Bank Manager Tab -->
+            <div id="pane-wordbank" class="pane-content" style="display: none;">
+                <h2>📝 WORD BANK MANAGER</h2>
+                
+                <div class="manager-layout">
+                    <!-- Word list column -->
+                    <div class="words-list-card">
+                        <div class="list-card-header">
+                            <label for="categoryFilter">Select Category:</label>
+                            <select id="categoryFilter" onchange="loadCategoryWords()" class="admin-select">
+                                <option value="Animals">Animals</option>
+                                <option value="Fruits">Fruits</option>
+                                <option value="Games">Games</option>
+                                <option value="Countries">Countries</option>
+                                <option value="Tech">Tech</option>
+                            </select>
+                        </div>
+                        
+                        <div class="words-container-list" id="wordsListBody">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Add word card -->
+                    <div class="words-add-card">
+                        <h3>Add New Word</h3>
+                        <div class="input-group">
+                            <label for="newAdminWord">Word:</label>
+                            <input type="text" id="newAdminWord" placeholder="Enter word..." class="admin-input">
+                        </div>
+                        <button onclick="addWordAdmin()" class="admin-action-btn">Add to Bank</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Player Accounts Tab -->
+            <div id="pane-users" class="pane-content" style="display: none;">
+                <h2>👥 PLAYER ACCOUNTS DATABASE</h2>
+                <div class="table-wrapper">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Coins</th>
+                                <th>Total Score</th>
+                                <th>Played</th>
+                                <th>Won</th>
+                                <th>Streak</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 4. Global Configurations Tab -->
+            <div id="pane-configs" class="pane-content" style="display: none;">
+                <h2>⚙️ GLOBAL CONFIGURATIONS</h2>
+                <div class="configs-form-card">
+                    <div class="config-row">
+                        <div class="config-details">
+                            <h4>Time Attack Duration</h4>
+                            <p>Default countdown timer (seconds) for players in Time Attack Mode.</p>
+                        </div>
+                        <input type="number" id="cfgTimer" min="10" max="180" class="admin-input-num">
+                    </div>
+
+                    <div class="config-row">
+                        <div class="config-details">
+                            <h4>Starting Coin Balance</h4>
+                            <p>Initial count of coins provided to new users upon login.</p>
+                        </div>
+                        <input type="number" id="cfgCoins" min="0" max="1000" class="admin-input-num">
+                    </div>
+
+                    <button onclick="saveGlobalConfigs()" class="admin-action-btn config-save-btn">Save System Configs</button>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Canvas falling particles (not snow) -->
+    <!-- Let's exclude canvas snow particles from admin panel as per user's requests to avoid particles overlay! -->
+
+    <script>
+        // System Data
+        const defaultCategories = {
+            Animals: ['cat', 'dog', 'lion', 'tiger', 'elephant', 'giraffe', 'kangaroo', 'dolphin', 'penguin', 'cheetah', 'leopard', 'squirrel'],
+            Fruits: ['apple', 'banana', 'mango', 'orange', 'strawberry', 'pineapple', 'blueberry', 'watermelon', 'grape', 'avocado', 'peach'],
+            Games: ['cricket', 'chess', 'football', 'basketball', 'tennis', 'badminton', 'volleyball', 'baseball', 'hockey', 'rugby'],
+            Countries: ['india', 'canada', 'brazil', 'france', 'japan', 'australia', 'germany', 'egypt', 'italy', 'mexico', 'spain', 'sweden'],
+            Tech: ['javascript', 'python', 'react', 'computer', 'software', 'internet', 'database', 'algorithm', 'keyboard', 'processor']
+        };
+
+        let activeTab = "analytics";
+        const clickSound = new Audio("assets/click.mp3");
+
+        function playClick() {
+            const isMuted = localStorage.getItem("isMuted") === "true";
+            if (!isMuted) {
+                clickSound.currentTime = 0;
+                clickSound.play().catch(() => {});
+            }
+        }
+
+        // Initialize Admin panel
+        window.onload = function () {
+            // Apply admin theme (red/amber styling overrides)
+            const activeTheme = localStorage.getItem("gameTheme") || "cyberpunk";
+            document.body.className = `theme-${activeTheme}`;
+
+            // Load initial configurations
+            document.getElementById("cfgTimer").value = localStorage.getItem("configTimerDuration") || 30;
+            document.getElementById("cfgCoins").value = localStorage.getItem("configStartingCoins") || 50;
+
+            loadAnalytics();
+            loadCategoryWords();
+            loadUsersList();
+        };
+
+        function switchTab(tabId) {
+            playClick();
+            
+            // Remove active classes
+            document.querySelectorAll(".sidebar-btn").forEach(btn => btn.classList.remove("active"));
+            document.querySelectorAll(".pane-content").forEach(pane => pane.style.display = "none");
+
+            // Add active classes
+            document.getElementById(`tab-${tabId}`).classList.add("active");
+            document.getElementById(`pane-${tabId}`).style.display = "block";
+            activeTab = tabId;
+
+            if (tabId === "analytics") loadAnalytics();
+            if (tabId === "users") loadUsersList();
+            if (tabId === "wordbank") loadCategoryWords();
+        }
+
+        // 1. Analytics Loader
+        function loadAnalytics() {
+            const customWords = JSON.parse(localStorage.getItem("customWords")) || {};
+            const users = JSON.parse(localStorage.getItem("gameUsersList")) || ["admin"];
+            
+            let customWordsCount = 0;
+            for (let cat in customWords) {
+                customWordsCount += customWords[cat].length;
+            }
+
+            let defaultWordsCount = 0;
+            for (let cat in defaultCategories) {
+                defaultWordsCount += defaultCategories[cat].length;
+            }
+
+            document.getElementById("analTotalPlayers").innerText = users.filter(u => u.toLowerCase() !== "admin").length;
+            document.getElementById("analTotalWords").innerText = defaultWordsCount + customWordsCount;
+            document.getElementById("analTotalCustom").innerText = customWordsCount;
+        }
+
+        // 2. Word Bank Manager Loader
+        function loadCategoryWords() {
+            const cat = document.getElementById("categoryFilter").value;
+            const body = document.getElementById("wordsListBody");
+            body.innerHTML = "";
+
+            const defaultList = defaultCategories[cat] || [];
+            const customWords = JSON.parse(localStorage.getItem("customWords")) || {};
+            const customList = customWords[cat] || [];
+
+            // Display default words
+            defaultList.forEach(word => {
+                const item = document.createElement("div");
+                item.className = "word-item default-item";
+                item.innerHTML = `
+                    <span class="word-text">${word.toUpperCase()}</span>
+                    <span class="item-tag default">Default</span>
+                `;
+                body.appendChild(item);
+            });
+
+            // Display custom words (with delete button)
+            customList.forEach(word => {
+                const item = document.createElement("div");
+                item.className = "word-item custom-item";
+                item.innerHTML = `
+                    <span class="word-text">${word.toUpperCase()}</span>
+                    <span class="item-tag custom">Custom</span>
+                    <button onclick="deleteWordAdmin('${cat}', '${word}')" class="delete-word-btn">&times;</button>
+                `;
+                body.appendChild(item);
+            });
+        }
+
+        function addWordAdmin() {
+            playClick();
+            const wordInput = document.getElementById("newAdminWord");
+            const catSelect = document.getElementById("categoryFilter");
+            const word = wordInput.value.trim().toLowerCase();
+            const cat = catSelect.value;
+
+            if (!word || !/^[a-z]+$/.test(word)) {
+                alert("Please enter a valid word (letters only).");
+                return;
+            }
+
+            let customWords = JSON.parse(localStorage.getItem("customWords")) || {};
+            if (!customWords[cat]) customWords[cat] = [];
+
+            if (customWords[cat].includes(word) || defaultCategories[cat].includes(word)) {
+                alert("Word already exists in bank!");
+                return;
+            }
+
+            customWords[cat].push(word);
+            localStorage.setItem("customWords", JSON.stringify(customWords));
+            
+            wordInput.value = "";
+            loadCategoryWords();
+        }
+
+        function deleteWordAdmin(cat, word) {
+            playClick();
+            let customWords = JSON.parse(localStorage.getItem("customWords")) || {};
+            if (customWords[cat]) {
+                customWords[cat] = customWords[cat].filter(w => w !== word);
+                if (customWords[cat].length === 0) delete customWords[cat];
+                localStorage.setItem("customWords", JSON.stringify(customWords));
+                loadCategoryWords();
+            }
+        }
+
+        // 3. User Accounts Manager Loader
+        function loadUsersList() {
+            const body = document.getElementById("usersTableBody");
+            body.innerHTML = "";
+
+            const users = JSON.parse(localStorage.getItem("gameUsersList")) || [];
+            const userList = users.filter(u => u.toLowerCase() !== "admin");
+
+            if (userList.length === 0) {
+                body.innerHTML = `<tr><td colspan="7" class="empty-table-msg">No player profiles registered yet.</td></tr>`;
+                return;
+            }
+
+            userList.forEach(username => {
+                // Fetch stats for each user
+                // If it's a specific user, they might have their stats saved in localStorage.
+                // Standard gameStats stores active player stats.
+                // To support multi-users, when user logs out/saves, we store stats key prefix by user: "gameStats_" + username.
+                let userStats = JSON.parse(localStorage.getItem("gameStats_" + username)) || {
+                    score: 0, played: 0, won: 0, lost: 0, currentStreak: 0, maxStreak: 0, coins: 50, unlockedAchievements: []
+                };
+
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td><strong>${username}</strong></td>
+                    <td>🪙 ${userStats.coins}</td>
+                    <td>🏆 ${userStats.score}</td>
+                    <td>${userStats.played}</td>
+                    <td>${userStats.won}</td>
+                    <td>🔥 ${userStats.currentStreak}</td>
+                    <td>
+                        <button onclick="editUserStats('${username}')" class="tbl-action-btn edit">Modify</button>
+                        <button onclick="deleteUserStats('${username}')" class="tbl-action-btn delete">Delete</button>
+                    </td>
+                `;
+                body.appendChild(tr);
+            });
+        }
+
+        function editUserStats(username) {
+            playClick();
+            let userStats = JSON.parse(localStorage.getItem("gameStats_" + username)) || {
+                score: 0, played: 0, won: 0, lost: 0, currentStreak: 0, maxStreak: 0, coins: 50, unlockedAchievements: []
+            };
+
+            const newCoins = prompt(`Set Coins for ${username}:`, userStats.coins);
+            if (newCoins === null) return;
+            const newScore = prompt(`Set Score for ${username}:`, userStats.score);
+            if (newScore === null) return;
+
+            userStats.coins = parseInt(newCoins) || 0;
+            userStats.score = parseInt(newScore) || 0;
+
+            localStorage.setItem("gameStats_" + username, JSON.stringify(userStats));
+            
+            // Also sync active gameStats if this was the active player
+            if (localStorage.getItem("username") === username) {
+                localStorage.setItem("gameStats", JSON.stringify(userStats));
+            }
+
+            loadUsersList();
+        }
+
+        function deleteUserStats(username) {
+            playClick();
+            if (confirm(`Are you sure you want to delete player profile: "${username}"?`)) {
+                let users = JSON.parse(localStorage.getItem("gameUsersList")) || [];
+                users = users.filter(u => u !== username);
+                localStorage.setItem("gameUsersList", JSON.stringify(users));
+                
+                localStorage.removeItem("gameStats_" + username);
+                
+                loadUsersList();
+            }
+        }
+
+        // 4. Global configurations saving
+        function saveGlobalConfigs() {
+            playClick();
+            const timer = parseInt(document.getElementById("cfgTimer").value) || 30;
+            const coins = parseInt(document.getElementById("cfgCoins").value) || 50;
+
+            localStorage.setItem("configTimerDuration", timer);
+            localStorage.setItem("configStartingCoins", coins);
+
+            alert("Configurations saved successfully!");
+        }
+
+        function logout() {
+            playClick();
+            setTimeout(() => {
+                window.location.href = "login.html";
+            }, 200);
+        }
+    </script>
+</body>
+</html>

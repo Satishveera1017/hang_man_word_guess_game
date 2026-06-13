@@ -1,0 +1,45 @@
+@startuml
+title Word Guess Game - Sequence Diagram
+
+actor Player
+participant "Browser UI (HTML/CSS)" as UI
+participant "Game Controller (script.js)" as Controller
+participant "Audio Manager" as Audio
+database "LocalStorage" as DB
+
+== Initialization ==
+Player -> UI : Enter credentials & Login
+UI -> DB : Save Player Username
+UI -> Controller : Load index.html & script.js
+Controller -> DB : Fetch Username, Theme, Sound & Stats
+DB --> Controller : return cached values
+Controller -> UI : Render game UI (badge, stats, theme classes)
+
+== Game Loop (Guess Letter) ==
+Player -> UI : Click Key-Btn (or press physical key)
+UI -> Controller : handleLetterGuess(letter)
+Controller -> Audio : Play clickSound
+activate Controller
+
+alt Correct Guess
+    Controller -> UI : Update word slots (reveal letters)
+    Controller -> Controller : checkWinCondition()
+    alt All letters revealed (Win)
+        Controller -> Audio : Play winSound
+        Controller -> UI : Show Win message & Trigger Confetti
+        Controller -> DB : Increment Score, Won Count & Streak
+    end
+else Incorrect Guess
+    Controller -> UI : Decrement chances & Shake container
+    Controller -> Controller : updateHangman()
+    Controller -> UI : Draw next SVG hangman part
+    alt Chances == 0 (Lose)
+        Controller -> Audio : Play loseSound
+        Controller -> UI : Show Game Over (reveal complete word)
+        Controller -> DB : Increment Lost Count, reset Streak to 0
+    end
+end
+
+Controller -> UI : Update Stats UI dashboard
+deactivate Controller
+@enduml
